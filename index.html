@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Bank Exam Quiz</title>
+
+<style>
+
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f6f9;
+    margin:0;
+    padding:20px;
+}
+
+.container{
+    max-width:1000px;
+    margin:auto;
+}
+
+h1{
+    text-align:center;
+}
+
+/* ========================= */
+/* TIMER AREA */
+/* ========================= */
+
+#timer-container{
+    position:sticky;
+    top:0;
+    z-index:100;
+    background:#f4f6f9;
+    padding-bottom:10px;
+}
+
+#timer{
+    background:#222;
+    color:white;
+    padding:15px;
+    text-align:center;
+    font-size:22px;
+    border-radius:10px;
+    margin-bottom:10px;
+}
+
+.timer-buttons{
+    text-align:center;
+}
+
+#pauseBtn,
+#resumeBtn{
+    padding:10px 20px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:16px;
+    margin:5px;
+}
+
+#pauseBtn{
+    background:#ff9800;
+    color:white;
+}
+
+#resumeBtn{
+    background:#28a745;
+    color:white;
+}
+
+.question{
+    background:white;
+    padding:20px;
+    margin-bottom:20px;
+    border-radius:12px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+.question h3{
+    margin-bottom:15px;
+}
+
+.option{
+    display:block;
+    padding:12px;
+    margin:10px 0;
+    border:1px solid #ccc;
+    border-radius:8px;
+    cursor:pointer;
+    transition:0.2s;
+}
+
+.option:hover{
+    background:#f0f0f0;
+}
+
+.selected{
+    background:#cfe2ff;
+    border:2px solid #0d6efd;
+}
+
+.mark-btn{
+    margin-top:10px;
+    padding:8px 15px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    background:#ff9800;
+    color:white;
+}
+
+.marked{
+    background:#ffcc80 !important;
+}
+
+.review-marked{
+    background:#e0e0e0 !important;
+    border:2px solid #9e9e9e;
+}
+
+.clear-btn{
+    margin-top:10px;
+    margin-left:10px;
+    padding:8px 15px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    background:#dc3545;
+    color:white;
+}
+
+.submit-btn{
+    width:100%;
+    padding:15px;
+    font-size:20px;
+    border:none;
+    border-radius:10px;
+    background:#28a745;
+    color:white;
+    cursor:pointer;
+    margin-top:20px;
+}
+
+.result-box{
+    background:white;
+    padding:30px;
+    border-radius:12px;
+    text-align:center;
+    box-shadow:0 2px 10px rgba(0,0,0,0.1);
+}
+
+.review-btn{
+    padding:12px 20px;
+    margin-top:20px;
+    border:none;
+    border-radius:10px;
+    background:#007bff;
+    color:white;
+    font-size:18px;
+    cursor:pointer;
+}
+
+.review-question{
+    background:white;
+    padding:20px;
+    margin:20px 0;
+    border-radius:12px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+.correct{
+    color:green;
+    font-weight:bold;
+}
+
+.wrong{
+    color:red;
+    font-weight:bold;
+}
+
+.unanswered{
+    color:orange;
+    font-weight:bold;
+}
+
+.correct-answer{
+    background:#d4edda;
+    padding:10px;
+    border-radius:8px;
+    margin-top:10px;
+}
+
+.disabled-option{
+    pointer-events:none;
+    opacity:0.6;
+}
+
+.disabled-btn{
+    opacity:0.6;
+    cursor:not-allowed;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Bank Exam MCQ Quiz</h1>
+
+<!-- ========================= -->
+<!-- TIMER -->
+<!-- ========================= -->
+
+<div id="timer-container">
+
+    <div id="timer">
+        Time Left: 20:00
+    </div>
+
+    <div class="timer-buttons">
+
+        <button id="pauseBtn" onclick="pauseTimer()">
+            Pause
+        </button>
+
+        <button id="resumeBtn" onclick="resumeTimer()" disabled>
+            Resume
+        </button>
+
+    </div>
+
+</div>
+
+<div id="quiz"></div>
+
+<button class="submit-btn" onclick="submitQuiz()">
+Submit Quiz
+</button>
+
+</div>
+
+<script>
+
+// ===============================
+// QUESTIONS AREA
+// ===============================
+
+const questions = [
+
+{q:"Which of the following boards is headquartered in Kochi, Kerala?", options:["Tea Board","Coffee Board","Spices Board","Tobacco Board"], answer:2},
+{q:"Which of the following pairs correctly represents the Coffee Board of India, an organisation responsible for promoting the development of the coffee industry in India?", options:["Kochi – Kerala","Kolkata – West Bengal","Bengaluru – Karnataka","Guntur – Andhra Pradesh"], answer:2},
+
+{q:"The Rubber Board plays an important role in the development of rubber cultivation and the rubber industry in India. Which of the following correctly identifies its headquarters and commodity?", options:["Kochi – Natural Rubber","Kottayam – Natural Rubber","Bengaluru – Natural Rubber","Kolkata – Natural Rubber"], answer:1},
+
+{q:"The Spices Board of India is responsible for the development and promotion of Indian spices and their exports. Which of the following combinations is correctly matched?", options:["Headquarters – Guntur; Commodity – Spices","Headquarters – Kochi; Commodity – Spices","Headquarters – Kolkata; Commodity – Spices","Headquarters – Nizamabad; Commodity – Spices"], answer:1},
+
+{q:"Which organisation is associated with the regulation and development of the ______ industry in India, and is headquartered in Guntur, Andhra Pradesh?", options:["National Jute Board (NJB)","Tobacco Board","Spices Board","National Turmeric Board"], answer:1},
+
+{q:"The Coconut Development Board (CDB) is associated with the integrated development of coconut cultivation and its related industries. Where is its headquarters located?", options:["Anand, Gujarat","Kochi, Kerala","Kottayam, Kerala","Gurugram, Haryana"], answer:1},
+
+{q:"The Central Silk Board (CSB) is responsible for the development of the sericulture and silk industry in India. Which of the following correctly identifies its commodity and headquarters?", options:[" Kochi"," Bengaluru"," Kolkata"," Kottayam"], answer:1},
+
+{q:"Which of the following organisations is primarily associated with the development and promotion of the products manufactured from coconut fibre?", options:["Coconut Development Board (CDB)","Central Silk Board (CSB)","Coir Board","National Horticulture Board (NHB)"], answer:2},
+
+{q:"The National Turmeric Board is associated with promoting turmeric production, processing and exports in India. Which of the following correctly identifies its headquarters?", options:["Guntur, Andhra Pradesh","Kochi, Kerala","Nizamabad, Telangana","Anand, Gujarat"], answer:2},
+
+{q:"Which organisation functions under the Ministry of Commerce and Industry and is responsible for promoting the export of agricultural and processed food products from India?", options:["Marine Products Export Development Authority (MPEDA)","Agricultural and Processed Food Products Export Development Authority (APEDA)","National Horticulture Board (NHB)","National Dairy Development Board (NDDB)"], answer:1},
+
+{q:"The Marine Products Export Development Authority (MPEDA) is responsible for the promotion and development of marine product exports from India. Which of the following correctly identifies its headquarters?", options:["New Delhi","Bengaluru","Kochi, Kerala","Kolkata, West Bengal"], answer:2},
+
+{q:"Which of the following organisations is primarily responsible for promoting the integrated development of horticulture in India, including fruits, vegetables, flowers and other horticultural crops?", options:["National Dairy Development Board (NDDB)","National Horticulture Board (NHB)","Agricultural and Processed Food Products Export Development Authority (APEDA)","National Jute Board (NJB)"], answer:1},
+{q:"In which year was the Agricultural and Processed Food Products Export Development Authority (APEDA) established?", options:["1982","1984","1986","1988"], answer:2},
+{q:"The National Dairy Development Board (NDDB) has played a significant role in India's dairy development and the White Revolution. Which of the following correctly identifies its headquarters?", options:["Gurugram, Haryana","Anand, Gujarat","Kochi, Kerala","New Delhi"], answer:1},
+
+{q:"Which organisation is associated with the development and promotion of a particular sector in India and is headquartered in Kolkata, West Bengal?", options:["Coffee Board","National Jute Board (NJB)","Coir Board","Central Silk Board (CSB)"], answer:1},
+
+{q:"Consider the following pairs of organisations and their respective headquarters. Which of the following combinations is correctly matched?", options:["APEDA – Kochi; MPEDA – New Delhi","APEDA – New Delhi; MPEDA – Kochi","APEDA – Gurugram; MPEDA – Kolkata","APEDA – Anand; MPEDA – Bengaluru"], answer:1},
+
+{q:"Which of the following pairs correctly matches the commodity development organisations with their respective commodities?", options:["Central Silk Board – Coconut fibre; Coir Board – Silk","Coconut Development Board – Jute; National Jute Board – Coconut","Central Silk Board – Silk; Coir Board – Coir","Tea Board – Rubber; Rubber Board – Tea"], answer:2},
+
+{q:"The National Makhana Board was established to promote the production, processing, value addition and marketing of makhana (fox nut). Which state is associated with this board?", options:["Assam","Bihar","Uttar Pradesh","West Bengal"], answer:1},
+
+{q:"Which of the following groups consists entirely of organisations associated with the export promotion of agricultural, processed food and marine products in India?", options:["APEDA, MPEDA","NHB, NDDB","CSB, Coir Board","Tea Board, Rubber Board"], answer:0},
+
+{q:"Identify the correct headquarters–organisation combinations among India's commodity and agricultural development boards. Which of the following sets is entirely correct?", options:["Tea Board – Bengaluru; Coffee Board – Kolkata; Rubber Board – Kochi","Spices Board – Kochi; Tobacco Board – Guntur; Central Silk Board – Bengaluru","APEDA – Kochi; MPEDA – New Delhi; NDDB – Gurugram","NHB – Anand; NDDB – Kolkata; National Jute Board – Kochi"], answer:1},
+{q:"The Green Revolution brought a significant increase in India's agricultural production through the adoption of high-yielding variety (HYV) seeds, irrigation and modern farming techniques. Which commodity or sector is primarily associated with the Green Revolution?", options:["Oilseeds and pulses","Food grains, particularly wheat and rice","Milk and dairy production","Fruits and horticultural crops"], answer:1},
+
+{q:"The White Revolution, also known as Operation Flood. Which commodity is associated with this revolution?", options:["Egg and poultry production","Fish production","Milk and dairy production","Cotton production"], answer:2},
+
+{q:"The Blue Revolution focuses on increasing production through the development of ______. Which sector is primarily associated with the Blue Revolution?", options:["Fish production","Petroleum production","Poultry production","Oilseed production"], answer:0},
+
+{q:"The Yellow Revolution is associated with increasing domestic production of _____ and reducing dependence on imports. Which agricultural commodity is primarily associated with this revolution?", options:["Food grains","Jute","Oilseeds","Fruits and vegetables"], answer:2},
+
+{q:"The Golden Revolution is associated with which of the following is Products?", options:["Leather and cocoa","Fruits, horticulture and honey","Milk and dairy products","Meat and tomato production"], answer:1},
+
+{q:"The Silver Revolution brought significant improvements in the production of ___ . Which sector is associated with this revolution?", options:["Fish production","Fertilizer production","Egg and poultry","Cotton production"], answer:2},
+
+{q:"The Pink Revolution is associated with certain agricultural and food-processing activities, particularly involving specific products. Which of the following combinations is associated with the Pink Revolution?", options:["Onion, prawn and meat processing","Wheat, rice and pulses","Milk, butter and cheese","Jute, cotton and silk"], answer:0},
+
+{q:"The Red Revolution is associated with the development of particular food-production sectors,Which of the following correctly represents the Red Revolution?", options:["Oilseeds and edible oils","Meat and tomato production","Fruits and honey","Fish and marine products"], answer:1},
+
+{q:"The Grey Revolution is associated with ?", options:["Petroleum production","Fertilizer production","Leather production","Poultry production"], answer:1},
+
+{q:"The Brown Revolution is associated with the development of certain agricultural and industrial sectors involving specific commodities. Which of the following combinations correctly represents the Brown Revolution?", options:["Cotton and jute","Leather and cocoa","Potato and tomato","Fish and prawns"], answer:1},
+
+{q:"The Round Revolution is associated with increasing the production of a particular tuber crop, which is widely consumed and used in various food preparations. Identify the commodity.", options:["Onion","Sweet potato","Potato","Tapioca"], answer:2},
+
+{q:"Jute is associated with which resolution?", options:["Silver Fibre Revolution","Golden Fibre Revolution","Brown Revolution","Golden Revolution"], answer:1},
+
+{q:"The Silver Fibre Revolution is associated with the production and development of an important natural fibre widely used in the textile industry. Which commodity is associated with this revolution?", options:["Jute","Silk","Cotton","Coir"], answer:2},
+
+{q:"The Black Revolution is associated with which industrial development. Identify the commodity.", options:["Coal","Natural gas","Petroleum","Hydroelectricity"], answer:2},
+
+{q:" Which of the following best describes this Evergreen revolution?", options:["Sustainable agricultural development","Rapid increase in petroleum production","Expansion of fertilizer manufacturing alone","Increase in meat and poultry processing"], answer:0},
+
+{q:"The Protein Revolution is associated with which revolution?", options:["Petroleum and coal production","Protein-rich agricultural production","Jute and cotton production","Potato and onion processing"], answer:1},
+
+{q:"The Rainbow Revolution represents?", options:["Development of fisheries alone","Overall agricultural development","Increase in milk production alone","Expansion of oilseed cultivation alone"], answer:1},
+
+{q:"Identify the correctly matched pairs of agricultural revolutions and their associated commodities. Which of the following combinations is entirely correct?", options:["Yellow Revolution – Cotton; Blue Revolution – Milk; White Revolution – Fish","Golden Revolution – Fruits and horticulture; Silver Revolution – Eggs and poultry; Grey Revolution – Fertilizers","Brown Revolution – Potato; Round Revolution – Cocoa; Black Revolution – Jute","Red Revolution – Oilseeds; Pink Revolution – Wheat; Green Revolution – Petroleum"], answer:1},
+
+{q:"Consider the following pairs of agricultural revolutions and their associated sectors. Which of the following pairs is incorrectly matched?", options:["Golden Fibre Revolution – Jute","Silver Fibre Revolution – Cotton","Black Revolution – Petroleum","Grey Revolution – Fish production"], answer:3},
+
+{q:"Which of the following sets is entirely correctly matched?", options:["Golden Fibre – Cotton; Silver Fibre – Jute; Black Revolution – Coal","Golden Fibre – Jute; Silver Fibre – Cotton; Black Revolution – Petroleum; Evergreen Revolution – Sustainable agricultural development","Golden Fibre – Silk; Silver Fibre – Coir; Black Revolution – Fertilizers; Evergreen Revolution – Fish production","Golden Fibre – Cotton; Silver Fibre – Jute; Black Revolution – Petroleum; Evergreen Revolution – Dairy development"], answer:1},
+];
+
+
+
+// ===============================
+// VARIABLES
+// ===============================
+
+let userAnswers = new Array(questions.length).fill(null);
+
+let markedForReview = new Array(questions.length).fill(false);
+
+let submitted = false;
+
+// ===============================
+// LOAD QUIZ
+// ===============================
+
+function loadQuiz(){
+
+    const quizDiv = document.getElementById("quiz");
+
+    questions.forEach((question,index)=>{
+
+        const qDiv = document.createElement("div");
+
+        qDiv.classList.add("question");
+
+        qDiv.id = `question_${index}`;
+
+        qDiv.innerHTML = `
+        <h3>Q${index+1}. ${question.q}</h3>
+        `;
+
+        question.options.forEach((option,optIndex)=>{
+
+            const opt = document.createElement("div");
+
+            opt.classList.add("option");
+
+            opt.innerText = option;
+
+            opt.onclick = ()=>selectOption(index,optIndex,opt);
+
+            opt.id = `q${index}_opt${optIndex}`;
+
+            qDiv.appendChild(opt);
+
+        });
+
+        // MARK BUTTON
+
+        const markBtn = document.createElement("button");
+
+        markBtn.innerText = "Mark For Review";
+
+        markBtn.classList.add("mark-btn");
+
+        markBtn.onclick = ()=>toggleMark(index,markBtn);
+
+        qDiv.appendChild(markBtn);
+
+        // CLEAR BUTTON
+
+        const clearBtn = document.createElement("button");
+
+        clearBtn.innerText = "Clear";
+
+        clearBtn.classList.add("clear-btn");
+
+        clearBtn.onclick = ()=>clearAnswer(index);
+
+        qDiv.appendChild(clearBtn);
+
+        quizDiv.appendChild(qDiv);
+
+    });
+
+}
+
+// ===============================
+// SELECT OPTION
+// ===============================
+
+function selectOption(qIndex,optIndex,element){
+
+    if(submitted) return;
+
+    userAnswers[qIndex] = optIndex;
+
+    const options = document.querySelectorAll(`[id^="q${qIndex}_opt"]`);
+
+    options.forEach(opt=>{
+        opt.classList.remove("selected");
+    });
+
+    element.classList.add("selected");
+
+}
+
+// ===============================
+// MARK FOR REVIEW
+// ===============================
+
+function toggleMark(index,button){
+
+    markedForReview[index] = !markedForReview[index];
+
+    const questionBox = document.getElementById(`question_${index}`);
+
+    if(markedForReview[index]){
+
+        button.classList.add("marked");
+
+        button.innerText = "Marked For Review";
+
+        questionBox.classList.add("review-marked");
+
+    }else{
+
+        button.classList.remove("marked");
+
+        button.innerText = "Mark For Review";
+
+        questionBox.classList.remove("review-marked");
+
+    }
+
+}
+
+// ===============================
+// CLEAR ANSWER
+// ===============================
+
+function clearAnswer(index){
+
+    if(submitted) return;
+
+    userAnswers[index] = null;
+
+    const options = document.querySelectorAll(`[id^="q${index}_opt"]`);
+
+    options.forEach(opt=>{
+        opt.classList.remove("selected");
+    });
+
+}
+
+// ===============================
+// SUBMIT QUIZ
+// ===============================
+
+function submitQuiz(){
+
+    if(submitted) return;
+
+    submitted = true;
+
+    clearInterval(timer);
+
+    let score = 0;
+
+    let correctCount = 0;
+    let wrongCount = 0;
+    let unansweredCount = 0;
+
+    questions.forEach((question,index)=>{
+
+        const userAns = userAnswers[index];
+
+        if(userAns === null){
+
+            unansweredCount++;
+
+        }
+        else if(userAns === question.answer){
+
+            score += 1;
+            correctCount++;
+
+        }
+        else{
+
+            score -= 0.25;
+            wrongCount++;
+
+        }
+
+    });
+
+    let attempted = correctCount + wrongCount;
+
+    let accuracy = attempted > 0
+    ? ((correctCount/attempted)*100).toFixed(2)
+    : 0;
+
+    document.body.innerHTML = `
+
+    <div class="container">
+
+        <div class="result-box">
+
+            <h1>Quiz Submitted ✅</h1>
+
+            <h2>Total Score: ${score.toFixed(2)}</h2>
+
+            <h3>Correct Answers: ${correctCount}</h3>
+
+            <h3>Wrong Answers: ${wrongCount}</h3>
+
+            <h3>Unanswered Questions: ${unansweredCount}</h3>
+
+            <h3>Accuracy: ${accuracy}%</h3>
+
+            <button class="review-btn" onclick="reviewAnswers()">
+            Review Answers
+            </button>
+
+            <div id="reviewSection"></div>
+
+        </div>
+
+    </div>
+
+    `;
+
+}
+
+// ===============================
+// REVIEW ANSWERS
+// ===============================
+
+function reviewAnswers(){
+
+    const reviewSection = document.getElementById("reviewSection");
+
+    let html = `<h1 style="margin-top:40px;">Review Section</h1>`;
+
+    questions.forEach((question,index)=>{
+
+        const userAns = userAnswers[index];
+
+        let status = "";
+        let marks = "";
+
+        if(userAns === null){
+
+            status = `<span class="unanswered">Unanswered</span>`;
+            marks = `0 Marks`;
+
+        }
+        else if(userAns === question.answer){
+
+            status = `<span class="correct">Correct ✅</span>`;
+            marks = `+1 Mark`;
+
+        }
+        else{
+
+            status = `<span class="wrong">Wrong ❌</span>`;
+            marks = `-0.25 Mark`;
+
+        }
+
+        html += `
+
+        <div class="review-question">
+
+            <h3>Q${index+1}. ${question.q}</h3>
+
+            <p>${status}</p>
+
+            <p><b>Marks:</b> ${marks}</p>
+
+            <p>
+            <b>Your Answer:</b>
+            ${
+                userAns === null
+                ? "Not Attempted"
+                : question.options[userAns]
+            }
+            </p>
+
+            <div class="correct-answer">
+            <b>Correct Answer:</b>
+            ${question.options[question.answer]}
+            </div>
+
+        </div>
+
+        `;
+
+    });
+
+    reviewSection.innerHTML = html;
+
+}
+
+// ===============================
+// TIMER
+// ===============================
+
+let time = 1800;
+
+let timer;
+
+let isPaused = false;
+
+function startTimer(){
+
+    timer = setInterval(()=>{
+
+        if(!isPaused){
+
+            let minutes = Math.floor(time/60);
+
+            let seconds = time%60;
+
+            document.getElementById("timer").innerText =
+            `Time Left: ${minutes}:${seconds < 10 ? '0'+seconds : seconds}`;
+
+            time--;
+
+            if(time < 0){
+
+                clearInterval(timer);
+
+                alert("Time is up! Quiz auto-submitted.");
+
+                submitQuiz();
+
+            }
+
+        }
+
+    },1000);
+
+}
+
+// ===============================
+// PAUSE TIMER
+// ===============================
+
+function pauseTimer(){
+
+    if(submitted) return;
+
+    isPaused = true;
+
+    document.getElementById("pauseBtn").disabled = true;
+
+    document.getElementById("resumeBtn").disabled = false;
+
+    // Disable options
+    document.querySelectorAll(".option").forEach(opt=>{
+        opt.classList.add("disabled-option");
+    });
+
+    // Disable buttons
+    document.querySelectorAll(".mark-btn, .clear-btn").forEach(btn=>{
+        btn.disabled = true;
+        btn.classList.add("disabled-btn");
+    });
+
+}
+// ===============================
+// RESUME TIMER
+// ===============================
+
+function resumeTimer(){
+
+    if(submitted) return;
+
+    isPaused = false;
+
+    document.getElementById("pauseBtn").disabled = false;
+
+    document.getElementById("resumeBtn").disabled = true;
+
+    // Enable options
+    document.querySelectorAll(".option").forEach(opt=>{
+        opt.classList.remove("disabled-option");
+    });
+
+    // Enable buttons
+    document.querySelectorAll(".mark-btn, .clear-btn").forEach(btn=>{
+        btn.disabled = false;
+        btn.classList.remove("disabled-btn");
+    });
+
+}
+// ===============================
+
+loadQuiz();
+
+startTimer();
+
+</script>
+
+</body>
+</html>
